@@ -8,14 +8,14 @@ import { Ban, Inbox, MessageCircle } from "lucide-react";
 
 const CellChannel = (props: CellContext<BitacoraRecord, unknown>) => {
     const value = String(props.getValue()).trim()
-    let color: string | undefined = ColumnsBitacoraOpts.channel.find(
+    const color: string | undefined = ColumnsBitacoraOpts.channel.find(
         (e) => e.id === formatData(value),
     )?.color;
 
     return (
         <Badge
             style={{ color: color ?? BADGE_FALLBACK_COLOR }}
-            className="w-full capitalize rounded-full border-none shadow-xl bg-current/10 focus-visible:outline-none"
+            className="w-full capitalize rounded-full border-none bg-current/10 focus-visible:outline-none"
         >
             {value === "comentarios" ? (
                 <MessageCircle />

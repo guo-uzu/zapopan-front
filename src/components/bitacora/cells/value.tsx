@@ -14,7 +14,7 @@ const CellValue = (props: CellContext<BitacoraRecord, unknown>) => {
     return (
       <Badge
         style={{ color: color }}
-        className="w-full capitalize rounded-full border-none shadow-xl bg-current/10 focus-visible:outline-none"
+        className="w-full capitalize rounded-full border-none bg-current/10 focus-visible:outline-none"
       >
         <Ban />
         <span className="max-w-30 truncate hover:whitespace-normal hover:text-clip hover:max-w-full">N/A</span>
@@ -24,9 +24,9 @@ const CellValue = (props: CellContext<BitacoraRecord, unknown>) => {
   return (
     <p>
       {
-        parts.map((e) => (
+        parts.map((e, i) => (
           globalFilter.debouncedGlobal !== "" && regex.test(e) ?
-            <span className="bg-sky-200">{e}</span>
+            <span key={i} className="bg-sky-200">{e}</span>
             :
             e
         ))

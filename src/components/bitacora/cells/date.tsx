@@ -11,7 +11,7 @@ const CellDate = (props: CellContext<BitacoraRecord, unknown>) => {
     return (
       <Badge
         style={{ color: color }}
-        className="w-full capitalize rounded-full border-none shadow-xl bg-current/10 focus-visible:outline-none"
+        className="w-full capitalize rounded-full border-none bg-current/10 focus-visible:outline-none"
       >
         <Ban />
         <span className="max-w-30 truncate hover:whitespace-normal hover:text-clip hover:max-w-full">N/A</span>
@@ -37,7 +37,7 @@ const CellDate = (props: CellContext<BitacoraRecord, unknown>) => {
     return (
       <Badge
         style={{ color: color }}
-        className="w-full capitalize rounded-full border-none shadow-xl bg-current/10 focus-visible:outline-none"
+        className="w-full capitalize rounded-full border-none bg-current/10 focus-visible:outline-none"
       >
         <Ban />
         <span className="max-w-30 truncate hover:whitespace-normal hover:text-clip hover:max-w-full">N/A</span>

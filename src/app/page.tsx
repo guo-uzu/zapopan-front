@@ -1,116 +1,164 @@
 "use client";
-import { columns } from "@/components/columns/dashboard";
-import useDashboardTable from "@/hooks/dashboard/useDashboardTable";
-
-import {
-  SidebarInset,
-  SidebarProvider,
-  SidebarTrigger,
-} from "@/components/ui/sidebar";
-
-import { Separator } from "@/components/ui/separator";
-import { AppSidebar } from "@/components/app-sidebar";
-import { getDashboardCategory } from "@/hooks/fetch-data";
+import Link from "next/link";
+import { useEffect, useState } from "react";
 import { subDays } from "date-fns";
-
+import { AppShell } from "@/components/app-shell";
+import { CalendarSearch } from "@/components/dashboard/calendar";
+import { HeroSummary } from "@/components/resumen/HeroSummary";
+import { AttentionTable } from "@/components/resumen/AttentionTable";
+import { InOutChart } from "@/components/resumen/InOutChart";
+import { KpiCard } from "@/components/resumen/KpiCard";
+import { SectionCard } from "@/components/resumen/SectionCard";
+import { RankedBars } from "@/components/resumen/RankedBars";
+import { StatusBar } from "@/components/resumen/StatusBar";
+import { AgingBars } from "@/components/resumen/AgingBars";
+import { Skeleton } from "@/components/ui/skeleton";
+import DownloadChartBtn from "@/components/dashboard/download-chart-btn";
+import useDashboardData from "@/hooks/dashboard/useDashboardData";
+import { useDateRange } from "@/hooks/dashboard/useDateRange";
+import { useTriggerRealtimeDB } from "@/hooks/bitacora/useTriggerRealtimeDB";
+import { getDashboardCategory } from "@/hooks/fetch-data";
 import { getDashboardAreaEstatal } from "@/lib/dashboard/getDashboardAreaEstatal";
 import { getDashboardReportesPorDependencias } from "@/lib/dashboard/getDashboardReportesPorDependencia";
-
+import { getGlobalReports } from "@/lib/dashboard/getGlobalReports";
+import { getUserReports } from "@/lib/dashboard/getUserReports";
+import { getHighPriorityOpenCount, getOpenAging } from "@/lib/dashboard/resumen";
 import { formatDateUI } from "@/lib/formatters/date";
-import { GlobalStadistics } from "@/components/dashboard/GlobalStadistics";
-import { TodaySummaryCard } from "@/components/dashboard/TodaySummaryCard";
-import { UserStadistics } from "@/components/dashboard/UserStadistics";
-import useDashboardData from "@/hooks/dashboard/useDashboardData";
-import { CalendarSearch } from "@/components/dashboard/calendar";
-import { useDateRange } from "@/hooks/dashboard/useDateRange";
-import { DashboardSection } from "@/components/dashboard/DashboardSection";
+
+type Counts = {
+  count_resuelto: number;
+  count_pendiente: number;
+  count_en_proceso: number;
+  count_direccion: number;
+};
+type Aging = Awaited<ReturnType<typeof getOpenAging>>;
+
+const ERR = "No se pudieron cargar los datos. Recarga la página.";
+const items = (d: { name: string; n_reports: string }[]) =>
+  d.map((r) => ({ name: r.name, value: Number(r.n_reports) }));
 
 export default function DashboardClients() {
-  const { dateRange, setDateRange } = useDateRange({
+  const { dateRange, setDateRange, from, to } = useDateRange({
     defaultFrom: subDays(new Date(), 7),
   });
+  const trigger = useTriggerRealtimeDB();
 
+  const category = useDashboardData(getDashboardCategory, dateRange);
+  const estatal = useDashboardData(getDashboardAreaEstatal, dateRange);
+  const deps = useDashboardData(getDashboardReportesPorDependencias, dateRange);
+
+  const [global, setGlobal] = useState<Counts | null>(null);
+  const [mine, setMine] = useState<Counts | null>(null);
+  const [aging, setAging] = useState<Aging | null>(null);
+  const [alta, setAlta] = useState<number | null>(null);
+  const [error, setError] = useState(false);
+
+  useEffect(() => {
+    Promise.all([getGlobalReports({ from, to }), getUserReports({ from, to }), getOpenAging(), getHighPriorityOpenCount()])
+      .then(([g, u, a, h]) => {
+        setAlta(h);
+        setGlobal(g);
+        setMine(u);
+        setAging(a);
+      })
+      .catch(() => setError(true));
+  }, [trigger, from, to]);
+
+  const recibidos = global
+    ? global.count_resuelto + global.count_pendiente + global.count_en_proceso + global.count_direccion
+    : 0;
+  const abiertos = global ? global.count_pendiente + global.count_en_proceso + global.count_direccion : 0;
+  const counts = (c: Counts) => ({
+    resuelto: c.count_resuelto,
+    en_proceso: c.count_en_proceso,
+    pendiente: c.count_pendiente,
+    direccion: c.count_direccion,
+  });
   const dateFrom = formatDateUI(dateRange?.from);
   const dateTo = formatDateUI(dateRange?.to);
-
-  const categoryDashboard = useDashboardData(getDashboardCategory, dateRange);
-  const areaEstatalDashboard = useDashboardData(
-    getDashboardAreaEstatal,
-    dateRange,
-  );
-  const reportesPorDependenciasDashboard = useDashboardData(
-    getDashboardReportesPorDependencias,
-    dateRange,
-  );
-
-  const tableCategories = useDashboardTable(categoryDashboard.data, columns);
-  const tableEstatal = useDashboardTable(areaEstatalDashboard.data, columns);
-
-  const tableReportesPorDependencias = useDashboardTable(
-    reportesPorDependenciasDashboard.data,
-    columns,
-  );
+  const ready = (d: typeof deps) => !d.loading && !d.error && d.data.length > 0;
+  const list = (d: typeof deps, props: { showPercent?: boolean; color?: string } = {}) =>
+    d.error ? <p>{ERR}</p> : d.loading ? <Skeleton className="h-40 w-full rounded-2xl" /> : <RankedBars items={items(d.data)} {...props} />;
 
   return (
-    <SidebarProvider>
-      <AppSidebar />
-      <SidebarInset>
-        <header className="flex h-16 shrink-0 items-center gap-2 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12">
-          <div className="flex items-center gap-2 px-4">
-            <SidebarTrigger className="-ml-1" />
-            <Separator
-              orientation="vertical"
-              className="mr-2 data-[orientation=vertical]:h-4"
-            />
-          </div>
-        </header>
-        <div className="flex flex-1 flex-col gap-4 p-4 pt-0">
-          <div className="grid auto-rows-min gap-4 md:grid-cols-3 ">
-            <TodaySummaryCard />
-            <GlobalStadistics />
-            <UserStadistics />
-          </div>
-          <div className="bg-muted/50 flex-1 flex flex-col gap-4 p-4 rounded-xl">
-            <div className="flex flex-col gap-10">
-              <div className="flex gap-x-2 items-center">
-                <CalendarSearch dateRange={dateRange} onSelect={setDateRange} />
-                <p className="text-sm text-black/60">Cambia la fecha</p>
-              </div>
-              <DashboardSection
-                title="Solicitudes recibidas"
-                data={categoryDashboard.data}
-                table={tableCategories}
-                total={categoryDashboard.total}
-                dateFrom={dateFrom}
-                dateTo={dateTo}
-                loading={categoryDashboard.loading}
-                error={categoryDashboard.error}
-              />
-              <DashboardSection
-                title="Reportes por dependencias"
-                data={reportesPorDependenciasDashboard.data}
-                table={tableReportesPorDependencias}
-                total={reportesPorDependenciasDashboard.total}
-                dateFrom={dateFrom}
-                dateTo={dateTo}
-                loading={reportesPorDependenciasDashboard.loading}
-                error={reportesPorDependenciasDashboard.error}
-              />
-              <DashboardSection
-                title="Reportes externos"
-                data={areaEstatalDashboard.data}
-                table={tableEstatal}
-                total={areaEstatalDashboard.total}
-                dateFrom={dateFrom}
-                dateTo={dateTo}
-                loading={areaEstatalDashboard.loading}
-                error={areaEstatalDashboard.error}
-              />
-            </div>
-          </div>
+    <AppShell>
+      <HeroSummary />
+      <div className="page-frame -mt-7 pb-16 flex flex-col gap-5">
+        <div className="flex items-center gap-3 rounded-full bg-white px-5 py-2.5">
+          <CalendarSearch dateRange={dateRange} onSelect={setDateRange} />
+          <p className="text-sm text-uzu-gris">
+            {formatDateUI(dateRange?.from)} – {formatDateUI(dateRange?.to)}
+          </p>
         </div>
-      </SidebarInset>
-    </SidebarProvider>
+        {error && <p>{ERR}</p>}
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-3.5">
+          <KpiCard label="Recibidos" value={global ? recibidos : "…"} />
+          <KpiCard label="Abiertos ahora" value={global ? abiertos : "…"} />
+          <KpiCard label="Alta prioridad" tone="dark" value={alta ?? "…"} note="casos abiertos" />
+          <KpiCard label="Resueltos" tone="tint" value={global ? global.count_resuelto : "…"} />
+        </div>
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(440px,1fr))] gap-4.5">
+          <AttentionTable />
+          <InOutChart from={dateRange?.from} to={dateRange?.to} />
+        </div>
+        <SectionCard
+          title="¿Quién tiene más pendiente?"
+          action={ready(deps) && <DownloadChartBtn data={deps.data} title="Reportes por dependencias" dateFrom={dateFrom} dateTo={dateTo} />}
+        >
+          {list(deps)}
+        </SectionCard>
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(440px,1fr))] gap-4.5">
+          <SectionCard title="Estado de lo recibido">
+            {global && aging ? (
+              <div className="flex flex-col gap-6">
+                <StatusBar counts={counts(global)} />
+                <AgingBars {...aging} />
+              </div>
+            ) : (
+              <Skeleton className="h-40 w-full rounded-2xl" />
+            )}
+          </SectionCard>
+          <SectionCard
+            title="Temas"
+            action={ready(category) && <DownloadChartBtn data={category.data} title="Solicitudes recibidas" dateFrom={dateFrom} dateTo={dateTo} />}
+          >
+            {list(category, { showPercent: true })}
+          </SectionCard>
+        </div>
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(440px,1fr))] gap-4.5">
+          <SectionCard
+            title="Reportes externos"
+            action={ready(estatal) && <DownloadChartBtn data={estatal.data} title="Reportes externos" dateFrom={dateFrom} dateTo={dateTo} />}
+          >
+            {list(estatal, { color: "#572ae7" })}
+          </SectionCard>
+          <section className="rounded-[32px] bg-black text-white p-7 flex flex-col gap-4">
+            <h2 className="font-display font-semibold text-2xl">Tu semana</h2>
+            {mine ? (
+              <div className="grid grid-cols-2 gap-3">
+                {(
+                  [
+                    ["Resueltos", mine.count_resuelto],
+                    ["En proceso", mine.count_en_proceso],
+                    ["Pendientes", mine.count_pendiente],
+                    ["Dirección", mine.count_direccion],
+                  ] as const
+                ).map(([l, v]) => (
+                  <div key={l}>
+                    <p className="lbl" style={{ color: "#adecf9" }}>{l}</p>
+                    <p className="font-num font-extrabold text-4xl">{v}</p>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <Skeleton className="h-24 w-full rounded-2xl" />
+            )}
+            <Link href="/mi-bandeja" className="self-start rounded-full bg-uzu-cian text-black px-6 py-3 text-sm font-semibold">
+              Ir a mi bandeja →
+            </Link>
+          </section>
+        </div>
+      </div>
+    </AppShell>
   );
 }
-

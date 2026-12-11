@@ -319,20 +319,20 @@ export const ColumnsBitacoraOpts = {
   ],
 
   priority: [
-    { id: "baja", value: "Baja", color: "oklch(78.5% 0.115 274.713)" },
-    { id: "media", value: "Media", color: "oklch(90.5% 0.182 98.111)" },
-    { id: "alta", value: "Alta", color: "oklch(80.8% 0.114 19.571)" },
+    { id: "baja", value: "Baja", color: "#e4e4e2" },
+    { id: "media", value: "Media", color: "#fef791" },
+    { id: "alta", value: "Alta", color: "#feaeeb" },
   ],
 
   status: [
-    { id: "pendiente", value: "Pendiente", color: "oklch(90.5% 0.182 98.111)" },
+    { id: "pendiente", value: "Pendiente", color: "#fef791" },
     {
       id: "en_proceso",
       value: "En Proceso",
-      color: "oklch(57.7% 0.245 27.325)",
+      color: "#adecf9",
     },
-    { id: "resuelto", value: "Resuelto", color: "oklch(62.7% 0.194 149.214)" },
-    { id: "dirección", value: "Dirección", color: "oklch(78.9% 0.154 211.53)" },
+    { id: "resuelto", value: "Resuelto", color: "#daf583" },
+    { id: "dirección", value: "Dirección", color: "#bcaaf6" },
   ],
   social_network: [
     { id: "x", value: "X", color: "oklch(13% 0.028 261.692)" },

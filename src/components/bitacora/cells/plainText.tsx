@@ -46,9 +46,9 @@ const CellPlainText = (props: CellContext<BitacoraRecord, unknown>) => {
   return (
     <span className="overflow-hidden w-full h-full" onClick={copyText}>
       {
-        parts.map((e) => (
+        parts.map((e, i) => (
           globalFilter.debouncedGlobal !== "" && regex.test(e) ?
-            <span className="bg-sky-200">{urlify(e)}</span>
+            <span key={i} className="bg-sky-200">{urlify(e)}</span>
             :
             urlify(e)
         ))

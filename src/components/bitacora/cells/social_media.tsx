@@ -10,7 +10,7 @@ import { FaSquareInstagram, FaSquareXTwitter } from "react-icons/fa6";
 
 const CellSocialMedia = (props: CellContext<BitacoraRecord, unknown>) => {
     const value = String(props.getValue()).trim()
-    let color: string | undefined = ColumnsBitacoraOpts.social_network.find(
+    const color: string | undefined = ColumnsBitacoraOpts.social_network.find(
         (e) => e.id === value,
     )?.color;
     return (

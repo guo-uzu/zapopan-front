@@ -20,7 +20,7 @@ export default function InputSearchGrid() {
   }, 600);
 
   return (
-    <InputGroup className="flex">
+    <InputGroup className="flex rounded-full bg-white">
       <InputGroupAddon align="inline-start">
         <Search className="text-muted-foreground" />
       </InputGroupAddon>

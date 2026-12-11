@@ -41,12 +41,13 @@ export const ResponsesSection = () => {
   } = useResponsesSection();
 
   return (
-    <div className="px-4 pb-10">
-      <div className="max-w-xl w-full mx-auto flex flex-col gap-4 mb-8">
+    <div className="pb-10">
+      <div className="mb-6">
         <ResponsesSearchBar
           searchTerm={searchTerm}
           handleSearchTerm={handleSearchTerm}
         />
+        <div className="mt-2 text-sm text-uzu-gris">
         <ResponseFormSheet
           formDefaultData={formDefaultData}
           handleFormSubmit={handleFormSubmit}
@@ -57,25 +58,28 @@ export const ResponsesSection = () => {
           setOpenSheet={setOpenSheet}
           isLoadingSendForm={isLoadingSendForm}
         />
+        </div>
       </div>
-      <ResponsesAreaSelectors
-        debouncedText={searchTerm}
-        handleTagClick={handleTagClick}
-        upperMenu={upperMenu}
-      />
-      <ResponsesCardContainer
-        setUpperMenu={setUpperMenu}
-        handleTagClick={handleTagClick}
-        upperMenu={upperMenu}
-      />
-      <ResponsesFiltered
-        handleViewDialog={handleViewDialog}
-        responses={responses}
-        handleTagClick={handleTagClick}
-        upperMenu={upperMenu}
-        isSearching={isSearching}
-        isFetchingResponses={isFetchingResponses}
-      />
+      <div className="bg-white rounded-[32px] p-5">
+        <ResponsesAreaSelectors
+          debouncedText={searchTerm}
+          handleTagClick={handleTagClick}
+          upperMenu={upperMenu}
+        />
+        <ResponsesCardContainer
+          setUpperMenu={setUpperMenu}
+          handleTagClick={handleTagClick}
+          upperMenu={upperMenu}
+        />
+        <ResponsesFiltered
+          handleViewDialog={handleViewDialog}
+          responses={responses}
+          handleTagClick={handleTagClick}
+          upperMenu={upperMenu}
+          isSearching={isSearching}
+          isFetchingResponses={isFetchingResponses}
+        />
+      </div>
       <ResponseCard
         handleCopyText={handleCopyText}
         handleTagClick={handleTagClick}

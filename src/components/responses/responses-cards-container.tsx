@@ -16,7 +16,7 @@ export const ResponsesCardContainer = ({
   if (!upperMenu)
     return (
       <div className={`flex flex-col gap-6 mb-10`}>
-        <div className="w-full grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+        <div className="w-full grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
           {ColumnsBitacoraOpts.area_id
             .filter(
               (area) =>
@@ -31,7 +31,7 @@ export const ResponsesCardContainer = ({
                   handleTagClick(area.label);
                   setUpperMenu((prev) => !prev);
                 }}
-                className="rounded-lg hover:shadow-md transition-all duration-200"
+                className="bg-uzu-fondo rounded-[20px] px-5 py-4 font-semibold transition-colors hover:bg-uzu-cian-c border-0 shadow-none ring-0 gap-0"
               >
                 <CardHeader>{area.value}</CardHeader>
               </Card>

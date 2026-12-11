@@ -71,33 +71,43 @@ export function DataTable({ columns, idFilter, statusFilter }: DataTableProps) {
 
   return (
     <>
-      <Card className="flex flex-col h-[calc(98vh-64px)]">
-        <TableToolbar
-          filters={filters}
-          setGlobalFilter={setGlobalFilter}
-          dateRange={dateRange}
-          onChangeFilter={onChangeFilter}
-          setDateRange={setDateRange}
-          setOpen={setOpen}
-        />
-        <CardContent className="flex-1 overflow-hidden relative">
-          <div className="flex h-full w-full overflow-x-auto">
-            <BitacoraTableBody
-              table={table}
-              loading={loading}
-              columns={columns}
-            />
-          </div>
-        </CardContent>
-        <TablePagination
-          goPreviousPage={goPreviousPage}
-          goNextPage={goNextPage}
-          loading={loading}
-          pagination={pagination}
-          rowCount={rowCount}
-          uiPagination={uiPagination}
-        />
-      </Card>
+      <div className="flex flex-col gap-y-2 mb-6">
+        <h1 className="font-display font-extrabold text-4xl md:text-5xl">
+          Bitácora
+        </h1>
+        <p className="mt-1 text-uzu-gris">
+          Registros de redes, canalizados y con seguimiento.
+        </p>
+      </div>
+      <div className="bg-white rounded-[32px] p-5">
+        <Card className="flex flex-col h-[calc(100svh-240px)] border-0 shadow-none py-0 bg-transparent">
+          <TableToolbar
+            filters={filters}
+            setGlobalFilter={setGlobalFilter}
+            dateRange={dateRange}
+            onChangeFilter={onChangeFilter}
+            setDateRange={setDateRange}
+            setOpen={setOpen}
+          />
+          <CardContent className="flex-1 overflow-hidden relative">
+            <div className="flex h-full w-full overflow-x-auto">
+              <BitacoraTableBody
+                table={table}
+                loading={loading}
+                columns={columns}
+              />
+            </div>
+          </CardContent>
+          <TablePagination
+            goPreviousPage={goPreviousPage}
+            goNextPage={goNextPage}
+            loading={loading}
+            pagination={pagination}
+            rowCount={rowCount}
+            uiPagination={uiPagination}
+          />
+        </Card>
+      </div>
       <FormBitacora
         toEdit={toEdit}
         defaultData={defaultData}

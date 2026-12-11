@@ -10,8 +10,8 @@ export default function DownloadChartBtn({ data, title, dateFrom, dateTo }: { da
     }
     return (
         <DropdownMenu>
-            <DropdownMenuTrigger>
-                <Button variant="outline" className="cursor-pointer">Descargar <Download /></Button>
+            <DropdownMenuTrigger asChild>
+                <Button variant="outline" size="sm" className="cursor-pointer rounded-full font-display font-bold">Descargar <Download /></Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent>
                 <DropdownMenuLabel>Formatos</DropdownMenuLabel>

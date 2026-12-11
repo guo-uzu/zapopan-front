@@ -66,6 +66,7 @@ export function ImageCard({
   labels,
 }: ImageCardProps) {
   const [open, setOpen] = useState(false);
+  const [imgFailed, setImgFailed] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
@@ -133,14 +134,21 @@ export function ImageCard({
           </div>
         </CardHeader>
         <CardContent>
+          {imgFailed ? (
+            <div className="aspect-[3/4] rounded-[20px] bg-uzu-fondo grid place-items-center text-sm text-uzu-gris">
+              Vista previa no disponible
+            </div>
+          ) : (
           <div className="w-full h-80 overflow-hidden rounded-md">
             <img
               src={thumbnailSrc}
               alt={element.title}
               className="object-cover w-full h-full cursor-pointer hover:scale-105 transition-transform"
               onClick={() => setOpen(true)}
+              onError={() => setImgFailed(true)}
             />
           </div>
+          )}
         </CardContent>
         <CardFooter className="flex justify-between">
           <FilterPill name={element.label_id.name} />{" "}

@@ -12,18 +12,20 @@ export const ResponsesSearchBar = ({
 }: ResponsesSearchBarProps) => {
   return (
     <>
-      <div className="text-center">
-        <h1 className="text-2xl font-bold">Respuestas</h1>
-        <span className="text-muted-foreground text-md">
-          Separa con comas para múltiples búsquedas (ej: obras, alumbrado)
-        </span>
+      <div>
+        <h1 className="font-display font-extrabold text-4xl md:text-5xl">
+          Respuestas
+        </h1>
+        <p className="mt-1 text-uzu-gris">
+          Plantillas en dos tonos, listas para copiar.
+        </p>
       </div>
-      <div className="relative">
+      <div className="relative mt-5 max-w-xl">
         <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
         <Input
           type="text"
           placeholder="Buscar por #etiqueta, palabra..."
-          className="pl-9"
+          className="pl-9 rounded-full bg-white"
           value={searchTerm}
           onChange={(e) => handleSearchTerm(e.target.value)}
         />
@@ -35,6 +37,9 @@ export const ResponsesSearchBar = ({
             <X className="h-4 w-4" />
           </button>
         )}
+        <p className="mt-2 text-xs text-uzu-gris">
+          Separa con comas para múltiples búsquedas (ej: obras, alumbrado)
+        </p>
       </div>
     </>
   );
