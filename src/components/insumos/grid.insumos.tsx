@@ -38,7 +38,7 @@ export const GridInsumos = ({
       </div>
     );
   return (
-    <div className="grid grid-cols-4 gap-6 p-2">
+    <div className="grid grid-cols-[repeat(auto-fill,minmax(min(240px,100%),1fr))] gap-4 p-2">
       {insumosArray.map((e) => {
         const regex = new RegExp(`\\b(${FileFormats.join("|")})\\b`);
         const result = String(e.file_name).replace(regex, "");

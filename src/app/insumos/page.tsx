@@ -25,7 +25,7 @@ const InsumosPage = async ({ searchParams }: PageProps) => {
     <main>
       <section>
         <div className="flex flex-col gap-y-4">
-          <div className="flex justify-between">
+          <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="flex flex-col gap-y-2">
               <h1 className="font-display font-extrabold text-4xl md:text-5xl">
                 Insumos
@@ -34,7 +34,7 @@ const InsumosPage = async ({ searchParams }: PageProps) => {
                 Fotos, videos y documentos para responder con evidencia.
               </p>
             </div>
-            <div className="flex gap-x-4">
+            <div className="flex flex-wrap gap-2">
               <AdminLabels labels={labelsArray} />
               <UploadFiles userData={userData} labels={labelsArray} />
             </div>
