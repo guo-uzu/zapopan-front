@@ -97,7 +97,7 @@ export default function DashboardClients() {
           <KpiCard label="Alta prioridad" tone="dark" value={alta ?? "…"} note="casos abiertos" />
           <KpiCard label="Resueltos" tone="tint" value={global ? global.count_resuelto : "…"} />
         </div>
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(440px,1fr))] gap-4.5">
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(440px,100%),1fr))] gap-4.5">
           <AttentionTable />
           <InOutChart from={dateRange?.from} to={dateRange?.to} />
         </div>
@@ -107,7 +107,7 @@ export default function DashboardClients() {
         >
           {list(deps)}
         </SectionCard>
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(440px,1fr))] gap-4.5">
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(440px,100%),1fr))] gap-4.5">
           <SectionCard title="Estado de lo recibido">
             {global && aging ? (
               <div className="flex flex-col gap-6">
@@ -125,7 +125,7 @@ export default function DashboardClients() {
             {list(category, { showPercent: true })}
           </SectionCard>
         </div>
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(440px,1fr))] gap-4.5">
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(440px,100%),1fr))] gap-4.5">
           <SectionCard
             title="Reportes externos"
             action={ready(estatal) && <DownloadChartBtn data={estatal.data} title="Reportes externos" dateFrom={dateFrom} dateTo={dateTo} />}

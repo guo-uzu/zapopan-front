@@ -23,7 +23,7 @@ const InsumosPage = async ({ searchParams }: PageProps) => {
 
   return (
     <main>
-      <section className="max-w-300 mx-auto">
+      <section>
         <div className="flex flex-col gap-y-4">
           <div className="flex justify-between">
             <div className="flex flex-col gap-y-2">
@@ -48,7 +48,7 @@ const InsumosPage = async ({ searchParams }: PageProps) => {
           </div>
         </div>
       </section>
-      <section className="max-w-300 mx-auto">
+      <section>
         <div className="bg-white rounded-[32px] p-5">
           <InsumosRealtime />
           <LabelsRealtime />

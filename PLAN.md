@@ -211,6 +211,16 @@ Fuente del diseño: canvas "Atención Ciudadana Zapopan · Propuestas de diseño
 - **Verify**: VC sobre los 2 archivos; `grep -c "max-w-300" src/app/insumos/page.tsx` = 0.
 - **Start rung**: 1
 
+### 17. Resumen sin desbordarse en móvil
+- **Goal**: en 375 px de ancho la página no tiene scroll horizontal.
+- **Files**: `src/components/resumen/SectionCard.tsx`, `src/components/resumen/AttentionTable.tsx`
+- **Instructions**:
+  - `SectionCard`: agrega `min-w-0` a las clases del `<section>` (los hijos de grid no se encogen sin esto; hoy "Requieren atención" mide 440 px en un teléfono de 375).
+  - `AttentionTable`: la columna Dependencia (su `<th>` y su `<td>`) lleva `hidden sm:table-cell` para que en teléfono queden solo Caso y Sin mover.
+- **Nota (tras rung 1, revisado en el navegador)**: seguía midiendo 460 px. La causa real es `src/app/page.tsx`: las cuadrículas usan `grid-cols-[repeat(auto-fit,minmax(440px,1fr))]`; cámbialas a `minmax(min(440px,100%),1fr)` (todas las que tengan un mínimo fijo). Además, en `src/app/mi-bandeja/page.tsx` el titular del bloque cian es demasiado grande en teléfono: déjalo `text-3xl md:text-4xl` (o el tamaño de escritorio actual a partir de `md:`).
+- **Verify**: VC sobre los archivos tocados; `grep -c "minmax(min(" src/app/page.tsx` ≥ 1; en el navegador a 375 px `document.documentElement.scrollWidth` = 375.
+- **Start rung**: 1
+
 ## TODO
 
 - [x] 1 Tokens y fuentes — rung 3 (3 intentos: rung 1 dejó `:root {:root {` que rompió el build; rung 2 corrigió referencias de fuente; rung 3 arregló el CSS y el layout de sign-in)
@@ -229,6 +239,7 @@ Fuente del diseño: canvas "Atención Ciudadana Zapopan · Propuestas de diseño
 - [ ] 14 Respuestas e Insumos (vuelta 3)
 - [ ] 15 Bitácora: un marco y pastillas planas (vuelta 3)
 - [ ] 16 Ajustes finales tras revisar en el navegador (vuelta 3)
+- [ ] 17 Resumen sin desbordarse en móvil (vuelta 3)
 
 **Fuera de esta vuelta** (necesitan backend o más diseño): mediana de tiempo a resolución e historial de estados
 (requiere tabla de historial), mapa de calor por hora (RPC nueva), comparación "a esta hora ayer",

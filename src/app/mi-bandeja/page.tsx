@@ -44,7 +44,7 @@ export default function MiBandejaPage() {
     <div className="flex flex-col gap-3.5">
       <div className="flex flex-wrap gap-3.5">
         <div className="flex-[2_1_400px] bg-uzu-cian rounded-[32px] p-8">
-          <h1 className="font-display font-bold text-[44px] leading-tight tracking-tight">
+          <h1 className="font-display font-bold text-3xl md:text-[44px] leading-tight tracking-tight">
             Tienes <b>{old} casos</b> con más de 48 h.
           </h1>
         </div>

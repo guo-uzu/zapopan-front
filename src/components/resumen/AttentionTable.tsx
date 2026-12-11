@@ -35,7 +35,7 @@ export function AttentionTable() {
           <thead>
             <tr className="lbl text-left">
               <th className="py-2">Caso</th>
-              <th className="w-[38%]">Dependencia</th>
+              <th className="hidden w-[38%] sm:table-cell">Dependencia</th>
               <th className="w-24 whitespace-nowrap text-right">Sin mover</th>
             </tr>
           </thead>
@@ -47,7 +47,7 @@ export function AttentionTable() {
                     {r.description || r.folio || "Sin descripción"}
                   </Link>
                 </td>
-                <td className="pr-2 truncate" title={r.area ?? "—"}>{r.area ?? "—"}</td>
+                <td className="hidden pr-2 truncate sm:table-cell" title={r.area ?? "—"}>{r.area ?? "—"}</td>
                 <td className="w-24 whitespace-nowrap text-right">
                   <span className="inline-block whitespace-nowrap rounded-full bg-uzu-rosa-c px-3 py-1 font-num font-bold">
                     {Math.floor((Date.now() - new Date(r.updated_at).getTime()) / 86400000)} d

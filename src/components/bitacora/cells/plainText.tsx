@@ -50,7 +50,7 @@ const CellPlainText = (props: CellContext<BitacoraRecord, unknown>) => {
           globalFilter.debouncedGlobal !== "" && regex.test(e) ?
             <span key={i} className="bg-sky-200">{urlify(e)}</span>
             :
-            urlify(e)
+            <span key={i}>{urlify(e)}</span>
         ))
       }
     </span>
