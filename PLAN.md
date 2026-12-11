@@ -221,6 +221,15 @@ Fuente del diseño: canvas "Atención Ciudadana Zapopan · Propuestas de diseño
 - **Verify**: VC sobre los archivos tocados; `grep -c "minmax(min(" src/app/page.tsx` ≥ 1; en el navegador a 375 px `document.documentElement.scrollWidth` = 375.
 - **Start rung**: 1
 
+### 18. Insumos en móvil
+- **Goal**: en 375 px Insumos no tiene scroll horizontal y las tarjetas de archivo se ven completas.
+- **Files**: `src/app/insumos/page.tsx`, `src/components/insumos/grid.insumos.tsx`
+- **Instructions**:
+  - `insumos/page.tsx` línea ~28: `<div className="flex justify-between">` → `flex flex-wrap items-start justify-between gap-4`; línea ~37 `<div className="flex gap-x-4">` → `flex flex-wrap gap-2`.
+  - `grid.insumos.tsx` línea ~41: `grid grid-cols-4 gap-6 p-2` → `grid grid-cols-[repeat(auto-fill,minmax(min(240px,100%),1fr))] gap-4 p-2` (ya existía con 4 columnas fijas, por eso se aplastan en teléfono).
+- **Verify**: VC sobre los 2 archivos; `grep -c "grid-cols-4" src/components/insumos/grid.insumos.tsx` = 0; en el navegador a 375 px `document.documentElement.scrollWidth` = 375.
+- **Start rung**: 1
+
 ## TODO
 
 - [x] 1 Tokens y fuentes — rung 3 (3 intentos: rung 1 dejó `:root {:root {` que rompió el build; rung 2 corrigió referencias de fuente; rung 3 arregló el CSS y el layout de sign-in)
@@ -240,6 +249,7 @@ Fuente del diseño: canvas "Atención Ciudadana Zapopan · Propuestas de diseño
 - [ ] 15 Bitácora: un marco y pastillas planas (vuelta 3)
 - [ ] 16 Ajustes finales tras revisar en el navegador (vuelta 3)
 - [ ] 17 Resumen sin desbordarse en móvil (vuelta 3)
+- [ ] 18 Insumos en móvil (vuelta 3)
 
 **Fuera de esta vuelta** (necesitan backend o más diseño): mediana de tiempo a resolución e historial de estados
 (requiere tabla de historial), mapa de calor por hora (RPC nueva), comparación "a esta hora ayer",
