@@ -243,13 +243,13 @@ Fuente del diseño: canvas "Atención Ciudadana Zapopan · Propuestas de diseño
 - [x] 9 Inicio de sesión — rung 1
 - [x] 10 Columna "Sin mover" sin salto de línea (vuelta 2) — rung 1
 - [x] 11 Botón de descarga en las 3 gráficas (vuelta 2) — rung 2
-- [ ] 12 Marco de página único (vuelta 3)
-- [ ] 13 Ritmo de tarjetas del Resumen y Mi bandeja (vuelta 3)
-- [ ] 14 Respuestas e Insumos (vuelta 3)
-- [ ] 15 Bitácora: un marco y pastillas planas (vuelta 3)
-- [ ] 16 Ajustes finales tras revisar en el navegador (vuelta 3)
-- [ ] 17 Resumen sin desbordarse en móvil (vuelta 3)
-- [ ] 18 Insumos en móvil (vuelta 3)
+- [x] 12 Marco de página único (vuelta 3) — rung 3
+- [x] 13 Ritmo de tarjetas del Resumen y Mi bandeja (vuelta 3) — rung 2
+- [x] 14 Respuestas e Insumos (vuelta 3) — rung 3
+- [x] 15 Bitácora: un marco y pastillas planas (vuelta 3) — rung 3 (2 intentos: el lint de las celdas ya fallaba antes; se corrigió, incluidos los errores de `key` de la consola)
+- [x] 16 Ajustes finales tras revisar en el navegador (vuelta 3) — rung 1
+- [x] 17 Resumen sin desbordarse en móvil (vuelta 3) — rung 2 (2 intentos: mi diagnóstico inicial apuntó a la tarjeta; la causa real era el `minmax(440px)` de la cuadrícula)
+- [x] 18 Insumos en móvil (vuelta 3) — rung 1
 
 **Fuera de esta vuelta** (necesitan backend o más diseño): mediana de tiempo a resolución e historial de estados
 (requiere tabla de historial), mapa de calor por hora (RPC nueva), comparación "a esta hora ayer",
@@ -271,6 +271,13 @@ conteo de usos en Respuestas (requiere columna), colonias más reportadas.
 | 9 Inicio de sesión | 1 | 1 |
 | 10 "Sin mover" sin salto (vuelta 2) | 1 | 1 |
 | 11 Botones de descarga (vuelta 2) | 2 | 1 |
+| 12 Marco de página único (vuelta 3) | 3 | 1 |
+| 13 Ritmo de tarjetas (vuelta 3) | 2 | 1 |
+| 14 Respuestas e Insumos (vuelta 3) | 3 | 1 |
+| 15 Bitácora (vuelta 3) | 3 | 2 |
+| 16 Ajustes finales (vuelta 3) | 1 | 1 |
+| 17 Resumen en móvil (vuelta 3) | 2 | 2 |
+| 18 Insumos en móvil (vuelta 3) | 1 | 1 |
 
 Pasos fallidos: ninguno. Verificación final: `pnpm build` compila; `tsc` sin errores fuera de `__tests__` (los 3 errores de `__tests__` ya existían).
 Lección: Haiku bajo sirve para cambios de clases y colores en 1–3 archivos; CSS global y lógica de datos conviene empezarlos en rung 3. Agregar `pnpm build` al Verify de cualquier paso que toque CSS.
@@ -305,3 +312,20 @@ Avisos:
 - `src/app/page.tsx`: botón "Descargar" (PNG, JPG, PDF, SVG) en "¿Quién tiene más pendiente?", "Temas" y "Reportes externos". Manda al backend los títulos de antes ("Reportes por dependencias", "Solicitudes recibidas", "Reportes externos") y el rango de fechas del filtro. Solo aparece cuando hay datos.
 - `src/components/dashboard/download-chart-btn.tsx`: `DropdownMenuTrigger asChild` (antes había un botón dentro de otro) y botón en pastilla. La lógica de descarga no cambió.
 - Falta probarlo en el navegador con sesión iniciada: que la descarga funcione y que el archivo traiga el rango correcto.
+
+## Vuelta 3 (impeccable: layout + polish)
+
+Revisado en el navegador con sesión iniciada, a 1440 px y 375 px. El detector de impeccable no encontró problemas; todo salió de mirar las páginas.
+
+- **Un solo marco**: utilidad `page-frame` en `globals.css` (máx. 1280 px, 20 px de margen en móvil y 32 px en escritorio). La usan la barra superior, el hero del Resumen, el Resumen y los layouts de Mi bandeja, Bitácora, Respuestas e Insumos. Antes cada página empezaba en un borde distinto.
+- **Barra superior**: ícono dentro del círculo cian; en móvil el menú va en su propia fila con scroll horizontal.
+- **Resumen**: fecha como "Viernes, 11 de diciembre"; titular más chico en móvil; título de cada tarjeta con 20 px de aire; "Requieren atención" con filas de una línea (texto completo al pasar el mouse) y sin la columna Dependencia en teléfono; la gráfica tiene leyenda y fechas "4 dic"; las cuadrículas ya no desbordan en móvil.
+- **Mi bandeja**: titular más chico en móvil y sin el "·" sobrante en las tarjetas.
+- **Bitácora**: un solo marco (antes tarjeta dentro de tarjeta), pastillas sin sombra y sin los errores de `key` en la consola.
+- **Respuestas**: encabezado alineado a la izquierda como las demás páginas, de nuevo la ayuda "Separa con comas…", tarjetas de dependencia planas con hover cian.
+- **Insumos**: "Filtrar:", aviso "Vista previa no disponible" cuando una imagen no carga, y en móvil la cuadrícula ya no aplasta las tarjetas.
+
+Pendiente / avisos:
+- La Bitácora tiene filas de alturas distintas: viene del contenido de las celdas (texto largo), no del marco. Se puede fijar una altura de fila con texto truncado si lo quieres.
+- La ayuda de ⌘J en Respuestas vive en `response-form-sheet.tsx` y conserva su gris propio (`text-muted-foreground`), casi igual al de la marca.
+- `.claude/launch.json` tiene una entrada nueva `zapopan-dev` (puerto 3100) para la vista previa; bórrala si no la quieres.
