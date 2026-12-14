@@ -10,6 +10,7 @@ import { Inputs } from "@/hooks/types";
 import { TableToolbar } from "./TableToolbar";
 import { TablePagination } from "./TablePagination";
 import { BitacoraTableBody } from "./BitacoraTableBody";
+import { Loader } from "@/components/Loader";
 
 /**
  * @param columns are the columns of the table, coming from app/bitacora/page.tsx
@@ -71,6 +72,7 @@ export function DataTable({ columns, idFilter, statusFilter }: DataTableProps) {
 
   return (
     <>
+      {loading && dataBitacora.length === 0 && <Loader />}
       <div className="flex flex-col gap-y-2 mb-6">
         <h1 className="font-display font-extrabold text-4xl md:text-5xl">
           Bitácora
@@ -80,8 +82,9 @@ export function DataTable({ columns, idFilter, statusFilter }: DataTableProps) {
         </p>
       </div>
       <div className="bg-white rounded-[32px] p-5">
-        <Card className="flex flex-col h-[calc(100svh-240px)] border-0 shadow-none py-0 bg-transparent">
+        <Card className="flex flex-col h-[calc(100svh-120px)] min-h-140 border-0 shadow-none py-0 bg-transparent">
           <TableToolbar
+            table={table}
             filters={filters}
             setGlobalFilter={setGlobalFilter}
             dateRange={dateRange}

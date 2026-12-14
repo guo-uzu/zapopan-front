@@ -38,7 +38,7 @@ export const BitacoraTableBody = ({
               return (
                 <TableHead
                   key={header.id}
-                  className="group/head relative h-10 select-none last:[&>.cursor-col-resize]:opacity-0 text-sm bg-zinc-50"
+                  className="group/head relative h-10 select-none last:[&>.cursor-col-resize]:opacity-0 text-xs font-display font-bold uppercase tracking-wider text-uzu-gris bg-uzu-fondo"
                   {...{
                     colSpan: header.colSpan,
                     style: {
@@ -76,12 +76,13 @@ export const BitacoraTableBody = ({
             <DuplicateRow key={row.id} id={row.original.id}>
               <TableRow
                 key={row.id}
+                className="group"
                 data-state={row.getIsSelected() && "selected"}
               >
                 {row.getVisibleCells().map((cell) => (
                   <TableCell
                     key={cell.id}
-                    className="text-md whitespace-normal"
+                    className="text-sm whitespace-normal py-3.5"
                     style={{
                       width: cell.column.getSize(),
                     }}

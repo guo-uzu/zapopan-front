@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { subDays } from "date-fns";
 import { AppShell } from "@/components/app-shell";
+import { Loader } from "@/components/Loader";
 import { CalendarSearch } from "@/components/dashboard/calendar";
 import { HeroSummary } from "@/components/resumen/HeroSummary";
 import { AttentionTable } from "@/components/resumen/AttentionTable";
@@ -85,14 +86,7 @@ export default function DashboardClients() {
 
   return (
     <AppShell>
-      {booting && (
-        <div role="status" aria-live="polite" className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-white text-black font-bold text-sm">
-          <svg className="cargando-u w-14 h-auto" viewBox="0 0 877.88 851.94" aria-hidden="true">
-            <path fill="currentColor" d="M877.88,413c0,242.03-196.91,438.94-438.94,438.94S0,655.03,0,413V0h287.3v413c0,83.61,68.03,151.64,151.64,151.64s151.63-68.03,151.63-151.64V0h287.31V413Z" />
-          </svg>
-          <span>Cargando…</span>
-        </div>
-      )}
+      {booting && <Loader />}
       <HeroSummary />
       <div className="page-frame -mt-7 pb-16 flex flex-col gap-5">
         <div className="flex items-center gap-3 rounded-full bg-white px-5 py-2.5">

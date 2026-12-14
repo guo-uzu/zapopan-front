@@ -7,6 +7,7 @@ import {
   getMyOpenCases,
   getMyResolvedToday,
 } from "@/lib/dashboard/resumen";
+import { Loader } from "@/components/Loader";
 
 const HOUR = 3600_000;
 const COLS = [
@@ -30,10 +31,15 @@ const age = (iso: string) => {
 export default function MiBandejaPage() {
   const [cases, setCases] = useState<CaseRow[]>([]);
   const [resolved, setResolved] = useState(0);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    getMyOpenCases().then(setCases).catch(() => {});
-    getMyResolvedToday().then(setResolved).catch(() => {});
+    Promise.all([
+      getMyOpenCases().then(setCases),
+      getMyResolvedToday().then(setResolved),
+    ])
+      .catch(() => {})
+      .finally(() => setLoading(false));
   }, []);
 
   const isOld = (c: CaseRow) =>
@@ -42,6 +48,7 @@ export default function MiBandejaPage() {
 
   return (
     <div className="flex flex-col gap-3.5">
+      {loading && <Loader />}
       <div className="flex flex-wrap gap-3.5">
         <div className="flex-[2_1_400px] bg-uzu-cian rounded-[32px] p-8">
           <h1 className="font-display font-bold text-3xl md:text-[44px] leading-tight tracking-tight">
@@ -57,7 +64,7 @@ export default function MiBandejaPage() {
           <div>resueltos hoy</div>
         </div>
       </div>
-      {cases.length === 0 ? (
+      {!loading && (cases.length === 0 ? (
         <p className="text-center text-uzu-gris py-10">
           No tienes casos abiertos.
         </p>
@@ -112,7 +119,7 @@ export default function MiBandejaPage() {
             );
           })}
         </div>
-      )}
+      ))}
     </div>
   );
 }

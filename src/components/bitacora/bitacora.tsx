@@ -26,6 +26,18 @@ import Share from "./cells/share";
 
 export const columns: ColumnDef<BitacoraRecord>[] = [
   {
+    accessorFn: (row) => `${row.folio ?? "N/A"}`,
+    header: "Folio",
+    cell: CellValue,
+    size: 150
+  },
+  {
+    accessorFn: (row) => `${row.description ?? "N/A"}`,
+    header: "Descripción",
+    cell: CellPlainText,
+    size: 200
+  },
+  {
     accessorFn: (row) => `
           ${row.user_id?.full_name ?? "N/A"} ${row.created_by_name ? `(${row.created_by_name})` : ""}
           `,
@@ -88,12 +100,6 @@ export const columns: ColumnDef<BitacoraRecord>[] = [
     size: 130
   },
   {
-    accessorFn: (row) => `${row.description ?? "N/A"}`,
-    header: "Descripción",
-    cell: CellPlainText,
-    size: 200
-  },
-  {
     accessorFn: (row) => `${row.colonia ?? "N/A"}`,
     header: "Colonia",
     cell: CellValue,
@@ -116,12 +122,6 @@ export const columns: ColumnDef<BitacoraRecord>[] = [
     accessorFn: (row) => `${row.latest_updated_user_id?.full_name ?? "N/A"}`,
     header: "Usuario que actualizó",
     cell: CellUserUpdated,
-    size: 150
-  },
-  {
-    accessorFn: (row) => `${row.folio ?? "N/A"}`,
-    header: "Folio",
-    cell: CellValue,
     size: 150
   },
   {

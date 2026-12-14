@@ -56,18 +56,19 @@ const CellFunctions = (props: CellContext<BitacoraRecord, unknown>) => {
     meta?.handleOpenForm();
   };
   return (
-    <div className="w-full flex items-center justify-center gap-4">
+    <div className="w-full flex items-center justify-center gap-1 md:opacity-0 md:group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
       <button
         onClick={handleClick}
-        className="p-1 cursor-pointer bg-green-700/50 hover:bg-green-700 transition-colors duration-300 rounded-md"
+        aria-label="Editar"
+        className="p-2 cursor-pointer bg-uzu-cian-c text-black hover:bg-uzu-cian transition-colors rounded-full"
       >
-        <Pencil className="text-white" size={20} />
+        <Pencil size={17} />
       </button>
       <div >
         <AlertDialog>
           <AlertDialogTrigger asChild>
-            <button className="p-1 cursor-pointer bg-red-500/50 hover:bg-red-500 transition-colors duration-300 rounded-md">
-              <Trash className="text-white" size={20} />
+            <button aria-label="Eliminar" className="p-2 cursor-pointer bg-red-100 text-red-700 hover:bg-red-200 transition-colors rounded-full">
+              <Trash size={17} />
             </button>
           </AlertDialogTrigger>
           <AlertDialogContent>

@@ -57,46 +57,23 @@ export const fetchBitacora = async ({
     )
   }
   if (idFilter) query = query.eq("id", idFilter);
-  if (filters.status === "N/A") {
-    query = query.is("status_id", null);
-  } else if (filters.status && filters.status !== "all") {
-    query = query.eq("status_id", mustMap(statusMap, formatData(filters.status), "status"));
-  }
-  if (filters.priority === "N/A") {
-    query = query.is("priority_id", null);
-  } else if (filters.priority && filters.priority !== "all") {
-    query = query.eq("priority_id", mustMap(priorityMap, formatData(filters.priority), "priority"));
-  }
-  if (filters.channel === "N/A") {
-    query = query.is("channel_id", null);
-  } else if (filters.channel && filters.channel !== "all") {
-    query = query.eq("channel_id", mustMap(channelMap, formatData(filters.channel), "channel"));
-  }
-  if (filters.socialNetwork === "N/A") {
-    query = query.is("social_network_id", null);
-  } else if (filters.socialNetwork && filters.socialNetwork !== "all") {
-    query = query.eq("social_network_id", mustMap(socialNetworkMap, formatData(filters.socialNetwork), "social_network"));
-  }
-  if (filters.category === "N/A") {
-    query = query.is("category_id", null);
-  } else if (filters.category && filters.category !== "all") {
-    query = query.eq("category_id", mustMap(categoryMap, formatData(filters.category), "category"));
-  }
-  if (filters.area === "N/A") {
-    query = query.is("area_id", null);
-  } else if (filters.area && filters.area !== "all") {
-    query = query.eq("area_id", mustMap(areaMap, formatData(filters.area), "area_responsable"));
-  }
-  if (filters.account === "N/A") {
-    query = query.is("account_id", null);
-  } else if (filters.account && filters.account !== "all") {
-    query = query.eq("account_id", mustMap(accountMap, filters.account, "account"));
-  }
-  if (filters.userName === "N/A") {
-    query = query.is("user_id", null);
-  } else if (filters.userName && filters.userName !== "all") {
-    query = query.eq("user_id", filters.userName);
-  }
+  // Each filter may hold several comma-separated ids: rows match any of them ("N/A" = empty column).
+  const anyOf = (value: string, column: string, toId: (v: string) => string | number) => {
+    const vals = value.split(",").filter((v) => v && v !== "all");
+    if (!vals.length) return;
+    const ids = vals.filter((v) => v !== "N/A").map(toId);
+    if (!vals.includes("N/A")) query = query.in(column, ids);
+    else if (!ids.length) query = query.is(column, null);
+    else query = query.or(`${column}.is.null,${column}.in.(${ids.join(",")})`);
+  };
+  anyOf(filters.status, "status_id", (v) => mustMap(statusMap, formatData(v), "status"));
+  anyOf(filters.priority, "priority_id", (v) => mustMap(priorityMap, formatData(v), "priority"));
+  anyOf(filters.channel, "channel_id", (v) => mustMap(channelMap, formatData(v), "channel"));
+  anyOf(filters.socialNetwork, "social_network_id", (v) => mustMap(socialNetworkMap, formatData(v), "social_network"));
+  anyOf(filters.category, "category_id", (v) => mustMap(categoryMap, formatData(v), "category"));
+  anyOf(filters.area, "area_id", (v) => mustMap(areaMap, formatData(v), "area_responsable"));
+  anyOf(filters.account, "account_id", (v) => mustMap(accountMap, v, "account"));
+  anyOf(filters.userName, "user_id", (v) => v);
 
   if (dateRange?.from) {
     const date = new Date(dateRange.from)

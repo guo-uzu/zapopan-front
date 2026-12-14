@@ -8,6 +8,7 @@ import { ResponsesFiltered } from "./reponses-filtered";
 import { ResponseCard } from "./response-card";
 import { CleanFilters } from "./response-clean-filters";
 import { useResponsesFetch } from "@/hooks/responses/useReponsesFetch";
+import { Loader } from "@/components/Loader";
 
 export const ResponsesSection = () => {
   const {
@@ -42,6 +43,7 @@ export const ResponsesSection = () => {
 
   return (
     <div className="pb-10">
+      {isFetchingResponses && responses.length === 0 && <Loader />}
       <div className="mb-6">
         <ResponsesSearchBar
           searchTerm={searchTerm}
@@ -60,11 +62,10 @@ export const ResponsesSection = () => {
         />
         </div>
       </div>
-      <div className="bg-white rounded-[32px] p-5">
+      <div>
         <ResponsesAreaSelectors
           debouncedText={searchTerm}
           handleTagClick={handleTagClick}
-          upperMenu={upperMenu}
         />
         <ResponsesCardContainer
           setUpperMenu={setUpperMenu}
@@ -75,6 +76,7 @@ export const ResponsesSection = () => {
           handleViewDialog={handleViewDialog}
           responses={responses}
           handleTagClick={handleTagClick}
+          handleCopyText={handleCopyText}
           upperMenu={upperMenu}
           isSearching={isSearching}
           isFetchingResponses={isFetchingResponses}

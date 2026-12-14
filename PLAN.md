@@ -329,3 +329,71 @@ Pendiente / avisos:
 - La Bitácora tiene filas de alturas distintas: viene del contenido de las celdas (texto largo), no del marco. Se puede fijar una altura de fila con texto truncado si lo quieres.
 - La ayuda de ⌘J en Respuestas vive en `response-form-sheet.tsx` y conserva su gris propio (`text-muted-foreground`), casi igual al de la marca.
 - `.claude/launch.json` tiene una entrada nueva `zapopan-dev` (puerto 3100) para la vista previa; bórrala si no la quieres.
+
+---
+
+# PLAN · Loader (la "U" de Uzu) en cada página
+
+Objetivo: mostrar el loader mientras cargan los datos en dashboard, bitácora, insumos, mi-bandeja y respuestas.
+Reglas: skill `ponytail`, sin dependencias nuevas, texto en español. Verificación común (VC):
+`pnpm exec tsc --noEmit 2>&1 | grep -v __tests__ | grep -c "error TS"` imprime `0` y `pnpm exec eslint <archivos del paso>` sin errores.
+Los estilos `.cargando-u` / `@keyframes latido` ya existen en `src/app/globals.css` (no tocar).
+
+## TODO
+- [x] 1. Componente compartido `Loader` + `src/app/loading.tsx` + dashboard lo usa — rung 1
+- [x] 2. Bitácora muestra el loader en la primera carga — rung 1
+- [x] 3. Mi bandeja muestra el loader mientras carga — rung 2
+- [x] 4. Respuestas muestra el loader en la primera carga — rung 1
+
+## Pasos
+
+### 1. Componente compartido
+- **Goal**: un solo `Loader` reutilizable y que las páginas de servidor lo muestren al navegar.
+- **Files**: `src/components/Loader.tsx` (nuevo), `src/app/loading.tsx` (nuevo), `src/app/page.tsx`
+- **Instructions**:
+  - `Loader.tsx`: `export function Loader()` que devuelve EXACTAMENTE el `<div role="status" ...>` que hoy está inline en `src/app/page.tsx` dentro de `{booting && (...)}` (div fixed inset-0 z-50, svg `.cargando-u`, `<span>Cargando…</span>`). Sin "use client".
+  - `src/app/loading.tsx`: `import { Loader } from "@/components/Loader"; export default function Loading() { return <Loader />; }`
+  - `src/app/page.tsx`: importa `Loader` y reemplaza el bloque inline por `{booting && <Loader />}`.
+- **Verify**: VC; `grep -c "cargando-u" src/app/page.tsx` imprime `0`; `grep -rc "<Loader" src/app/page.tsx` imprime `1`.
+- **Start rung**: 1
+
+### 2. Bitácora
+- **Goal**: loader a pantalla completa solo cuando `loading` es true y todavía no hay filas.
+- **Files**: `src/components/bitacora/table.tsx`
+- **Instructions**: importa `Loader` de `@/components/Loader`. Dentro del fragmento raíz de `DataTable`, antes del primer `<div className="flex flex-col gap-y-2 mb-6">`, agrega `{loading && dataBitacora.length === 0 && <Loader />}`. No toques nada más (los cambios de filtro/página siguen usando el estado `loading` actual de la tabla).
+- **Verify**: VC; `grep -c "<Loader" src/components/bitacora/table.tsx` imprime `1`.
+- **Depends on**: 1 · **Start rung**: 1
+
+### 3. Mi bandeja
+- **Goal**: loader mientras llegan los casos abiertos y los resueltos de hoy.
+- **Files**: `src/app/mi-bandeja/page.tsx`
+- **Instructions**: agrega `const [loading, setLoading] = useState(true);`. Cambia el `useEffect` a: `Promise.all([getMyOpenCases().then(setCases), getMyResolvedToday().then(setResolved)]).catch(() => {}).finally(() => setLoading(false));`. En el JSX, justo dentro del `<div className="flex flex-col gap-3.5">` raíz, antes del primer hijo, agrega `{loading && <Loader />}`; importa `Loader` de `@/components/Loader`. En el ternario `cases.length === 0 ? (<p>No tienes casos abiertos.</p>)`, cámbialo a `!loading && cases.length === 0` y ajusta para que no muestre el mensaje mientras carga (si `loading`, no renderices ni el mensaje ni las columnas).
+- **Verify**: VC; `grep -c "<Loader" src/app/mi-bandeja/page.tsx` imprime `1`; 3 checks: el mensaje "No tienes casos abiertos." no aparece mientras `loading`; el loader desaparece también si una petición falla; no hay otras variables nuevas.
+- **Depends on**: 1 · **Start rung**: 2
+
+### 4. Respuestas
+- **Goal**: loader en la primera carga (sin respuestas aún), no en cada tecla de la búsqueda.
+- **Files**: `src/components/responses/responses-section.tsx`
+- **Instructions**: importa `Loader` de `@/components/Loader`. Al inicio del `<div className="pb-10">` raíz agrega `{isFetchingResponses && responses.length === 0 && <Loader />}`. No toques nada más.
+- **Verify**: VC; `grep -c "<Loader" src/components/responses/responses-section.tsx` imprime `1`.
+- **Depends on**: 1 · **Start rung**: 1
+
+### Insumos
+Cubierta por `src/app/loading.tsx` (paso 1): es página de servidor y Next muestra ese archivo mientras se resuelven `getUserId/getLabels/getInsumos`.
+
+## Revisión
+
+Archivos modificados (todos pasaron tsc = 0 errores y eslint limpio; no se probó en navegador):
+- src/components/Loader.tsx (nuevo): overlay a pantalla completa con la "U" pulsando (clase `.cargando-u` de globals.css).
+- src/app/loading.tsx (nuevo): muestra `<Loader />`; cubre insumos y navegación de páginas de servidor.
+- src/app/page.tsx: el bloque inline del loader se reemplazó por `{booting && <Loader />}`.
+- src/components/bitacora/table.tsx: `{loading && dataBitacora.length === 0 && <Loader />}` (solo primera carga).
+- src/app/mi-bandeja/page.tsx: estado `loading`, `Promise.all(...).catch().finally(setLoading(false))`, loader y oculta el mensaje vacío mientras carga.
+- src/components/responses/responses-section.tsx: `{isFetchingResponses && responses.length === 0 && <Loader />}`.
+
+Tabla de escalado: paso 1 rung 1 (1 intento), paso 2 rung 1 (1), paso 3 rung 2 (1), paso 4 rung 1 (1). Sin pasos fallidos.
+
+Pendientes simples para el usuario (rápidos de cambiar, no vale gastar tokens):
+- El loader de insumos/loading.tsx es pantalla completa y tapa la barra superior; si se prefiere dentro del contenido, cambiar `fixed inset-0` por `absolute`/relativo en Loader.tsx.
+- En bitácora y respuestas, si una petición se queda colgada el loader no se quita (no hay timeout).
+- Mi bandeja: si una de las dos peticiones falla, la otra aún puede quedar sin mostrarse; es el comportamiento pedido.

@@ -31,7 +31,7 @@ export const ResponsesCardContainer = ({
                   handleTagClick(area.label);
                   setUpperMenu((prev) => !prev);
                 }}
-                className="bg-uzu-fondo rounded-[20px] px-5 py-4 font-semibold transition-colors hover:bg-uzu-cian-c border-0 shadow-none ring-0 gap-0"
+                className="bg-white rounded-[20px] px-5 py-4 font-semibold transition-colors hover:bg-uzu-cian-c border-0 shadow-none ring-0 gap-0"
               >
                 <CardHeader>{area.value}</CardHeader>
               </Card>

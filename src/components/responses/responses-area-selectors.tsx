@@ -2,13 +2,11 @@ import { Badge } from "../ui/badge";
 import { ColumnsBitacoraOpts } from "@/hooks/dataBitacoraColumns";
 
 type ResponsesAreaSelectorsProps = {
-  upperMenu: boolean;
   handleTagClick: (tag: string) => void;
   debouncedText: string;
 };
 
 export const ResponsesAreaSelectors = ({
-  upperMenu,
   handleTagClick,
   debouncedText,
 }: ResponsesAreaSelectorsProps) => {
@@ -16,9 +14,8 @@ export const ResponsesAreaSelectors = ({
   const tags = separatedText
     .filter((e) => e.includes("#"))
     .map((e) => e.slice(1, e.length));
-  if (upperMenu)
-    return (
-      <div className="scroller w-full flex flex-row gap-x-2 overflow-x-scroll text-xs py-2 px-8">
+  return (
+      <div className="scroller w-full flex flex-row gap-x-2 overflow-x-auto text-sm pb-3">
         {ColumnsBitacoraOpts.area_id
           .filter(
             (area) =>
@@ -33,7 +30,7 @@ export const ResponsesAreaSelectors = ({
                   key={area.value}
                   variant="outline"
                   onClick={() => handleTagClick(area.label)}
-                  className="cursor-pointer bg-zinc-800 text-zinc-200 border-2 border-zinc-800 transition-colors px-2 py-0.5 text-xs font-normal"
+                  className="cursor-pointer shrink-0 h-9 px-4 rounded-full bg-black text-white border-0 font-bold"
                 >
                   {area.value}
                 </Badge>
@@ -43,7 +40,7 @@ export const ResponsesAreaSelectors = ({
                 key={area.value}
                 variant="outline"
                 onClick={() => handleTagClick(area.label)}
-                className="cursor-pointer hover:bg-zinc-200/80 text-zinc-800 border-zinc-200 transition-colors px-2 py-0.5 text-xs font-normal"
+                className="cursor-pointer shrink-0 h-9 px-4 rounded-full bg-white hover:bg-uzu-cian-c text-black border-0 font-semibold transition-colors"
               >
                 {area.value}
               </Badge>

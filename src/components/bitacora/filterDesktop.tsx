@@ -1,32 +1,54 @@
 import type { Filters } from "@/types/fetchData";
-import { ColumnsBitacoraOpts } from "@/hooks/dataBitacoraColumns";
-import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "../ui/select";
 
-const FilterDesktop = ({ placeholder, idFilterItem, filters, idColumnBitacora, onChangeFilter }: { placeholder: string, idFilterItem: keyof typeof filters, idColumnBitacora: keyof typeof ColumnsBitacoraOpts, filters: Filters, onChangeFilter: (key: string, value: string) => void }) => {
+type Option = { id: string; value: string };
+
+// A filter holds its selected ids as one comma-separated string; rows match ANY of them.
+export const selectedIds = (v: string) => v.split(",").filter((x) => x && x !== "all");
+
+const FilterGroup = ({
+  title,
+  filterKey,
+  options,
+  filters,
+  onChangeFilter,
+}: {
+  title: string;
+  filterKey: keyof Filters;
+  options: Option[];
+  filters: Filters;
+  onChangeFilter: (key: string, value: string) => void;
+}) => {
+  const selected = selectedIds(filters[filterKey]);
+  const toggle = (id: string) =>
+    onChangeFilter(
+      filterKey,
+      (selected.includes(id) ? selected.filter((x) => x !== id) : [...selected, id]).join(","),
+    );
   return (
-    <div className="2xl:flex items-center hidden">
-      <Select
-        value={filters[idFilterItem] !== "all" ? filters[idFilterItem] : ""}
-        onValueChange={(value: string) => {
-          localStorage.setItem(idFilterItem, value);
-          onChangeFilter(idFilterItem, value);
-        }}
-      >
-        <SelectTrigger className="cursor-pointer">
-          <SelectValue placeholder={placeholder} />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="all">Todos</SelectItem>
-          {ColumnsBitacoraOpts[idColumnBitacora].map((e) => (
-            <SelectItem key={e.id} value={e.id}>
-              {e.value}
-            </SelectItem>
-          ))}
-          <SelectItem value="N/A">N/A</SelectItem>
-        </SelectContent>
-      </Select>
-    </div>
-  )
-}
+    <fieldset className="flex flex-col gap-2">
+      <legend className="mb-2 font-display font-bold text-[11px] uppercase tracking-wider text-uzu-gris">
+        {title}
+      </legend>
+      <div className="flex flex-wrap gap-1.5">
+        {[...options, { id: "N/A", value: "Sin dato" }].map((o) => {
+          const on = selected.includes(o.id);
+          return (
+            <button
+              key={o.id}
+              type="button"
+              aria-pressed={on}
+              onClick={() => toggle(o.id)}
+              className={`h-8 px-3 rounded-full text-sm font-semibold cursor-pointer transition-colors ${
+                on ? "bg-black text-white" : "bg-uzu-fondo hover:bg-uzu-cian-c"
+              }`}
+            >
+              {o.value}
+            </button>
+          );
+        })}
+      </div>
+    </fieldset>
+  );
+};
 
-export default FilterDesktop
+export default FilterGroup;

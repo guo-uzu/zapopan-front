@@ -21,8 +21,12 @@ const useResponsesFetch = () => {
 
   const handleTagClick = (tag: string) => {
     const tagWithHash = `#${tag}`;
-    if (searchTerm.includes(tagWithHash)) return;
-    setSearchTerm((prev) => (prev ? `${prev}, ${tagWithHash}` : tagWithHash));
+    const terms = searchTerm.split(",").map((t) => t.trim()).filter(Boolean);
+    // Clicking a selected tag again removes it.
+    const next = terms.includes(tagWithHash)
+      ? terms.filter((t) => t !== tagWithHash)
+      : [...terms, tagWithHash];
+    setSearchTerm(next.join(", "));
   };
 
   const handleFetchData = async () => {
